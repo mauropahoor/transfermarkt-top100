@@ -38,9 +38,3 @@ docker compose up -d api web
 
 - **`main`**: projeto completo (Pipeline ETL + API FastAPI + Frontend Angular + Docker Compose + documentação técnica).
 - **`gh-pages-static`**: versão exclusivamente estática do frontend Angular (com snapshot JSON pré-gerado via `scripts/export_static_snapshot.py` e workflow GitHub Actions pronto para publicação gratuita no **GitHub Pages**).
-
-## Documentação interna
-
-- [context.md](context.md) — Especificação conceitual, regras metodológicas e decisões do projeto.
-- [IMPLEMENTATION.md](IMPLEMENTATION.md) — Plano de implementação por etapas (`E1`–`E8`) e gates de qualidade.
-- [ANGULAR_PLAN.md](ANGULAR_PLAN.md) — Arquitetura e etapas do frontend Angular (`F1`–`F6`).
