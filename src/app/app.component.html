@@ -2,10 +2,11 @@
   <header class="border-b border-rule bg-paper">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col gap-5 py-5 sm:py-6 lg:flex-row lg:items-end lg:justify-between lg:py-7">
-        <div class="flex items-start justify-between gap-4 lg:block lg:max-w-xl">
+        <div class="flex items-start justify-between gap-3 lg:block lg:max-w-xl">
           <div class="min-w-0">
             <a
               routerLink="/top100"
+              (click)="closeMenu()"
               class="block font-editorial text-2xl font-medium tracking-tight text-ink sm:text-3xl lg:text-4xl"
             >
               Mercado &amp; Rendimento
@@ -16,46 +17,104 @@
             </p>
           </div>
 
-          <!-- Alternador de tema compacto no topo direito em mobile/tablet -->
-          <button
-            type="button"
-            (click)="theme.toggle()"
-            [attr.aria-pressed]="theme.isDark()"
-            [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
-            class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[2px] border border-rule bg-surface px-3 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary transition-colors hover:border-ink hover:text-ink lg:hidden"
-          >
-            @if (theme.isDark()) {
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="4" />
-                <path
-                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-                />
-              </svg>
-              <span class="hidden sm:inline">Modo claro</span>
-            } @else {
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                aria-hidden="true"
-              >
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-              <span class="hidden sm:inline">Modo escuro</span>
-            }
-          </button>
+          <!-- Ações compactas no topo direito em mobile/tablet -->
+          <div class="flex shrink-0 items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              (click)="theme.toggle()"
+              [attr.aria-pressed]="theme.isDark()"
+              [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[2px] border border-rule bg-surface px-3 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+            >
+              @if (theme.isDark()) {
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                  />
+                </svg>
+                <span class="hidden sm:inline">Modo claro</span>
+              } @else {
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <span class="hidden sm:inline">Modo escuro</span>
+              }
+            </button>
+
+            <button
+              type="button"
+              (click)="toggleMenu()"
+              aria-controls="mobile-nav"
+              [attr.aria-expanded]="menuOpen()"
+              [attr.aria-label]="menuOpen() ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] border border-rule bg-surface px-2.5 text-ink transition-colors hover:border-ink md:hidden"
+            >
+              @if (menuOpen()) {
+                <svg
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              } @else {
+                <svg
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              }
+            </button>
+          </div>
         </div>
 
-        <div class="flex min-w-0 flex-col items-stretch gap-3 lg:items-end lg:gap-4">
+        <!-- Menu recolhível (somente telas < md) -->
+        @if (menuOpen()) {
+          <nav
+            id="mobile-nav"
+            class="divide-y divide-subtle border-t border-rule pt-2 md:hidden"
+            aria-label="Seções do estudo"
+          >
+            @for (item of navSections; track item.path) {
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="border-l-2 border-ink bg-surface text-ink"
+                [routerLinkActiveOptions]="{ exact: false }"
+                (click)="closeMenu()"
+                class="flex min-h-12 items-center gap-3 px-3 py-2.5 text-sm text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
+              >
+                <span class="font-mono-data text-[11px] text-muted">{{ item.index }}</span>
+                <span class="font-medium">{{ item.label }}</span>
+              </a>
+            }
+          </nav>
+        }
+
+        <!-- Barra horizontal tradicional para tablet e desktop (>= md) -->
+        <div class="hidden min-w-0 flex-col items-stretch gap-3 md:flex lg:items-end lg:gap-4">
           <button
             type="button"
             (click)="theme.toggle()"
@@ -93,16 +152,13 @@
             }
           </button>
 
-          <nav
-            class="no-scrollbar -mx-4 flex gap-x-5 overflow-x-auto border-t border-rule/70 px-4 pt-2 sm:mx-0 sm:flex-wrap sm:gap-x-7 sm:border-t-0 sm:px-0 sm:pt-0"
-            aria-label="Seções do estudo"
-          >
+          <nav class="flex flex-wrap gap-x-7 gap-y-2" aria-label="Seções do estudo">
             @for (item of navSections; track item.path) {
               <a
                 [routerLink]="item.path"
                 routerLinkActive="text-ink border-ink"
                 [routerLinkActiveOptions]="{ exact: false }"
-                class="group inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent py-2 text-sm text-ink-secondary transition-colors hover:border-muted hover:text-ink sm:min-h-0 sm:pb-1.5 sm:pt-1"
+                class="group inline-flex items-baseline gap-2 whitespace-nowrap border-b-2 border-transparent pb-1.5 pt-1 text-sm text-ink-secondary transition-colors hover:border-muted hover:text-ink"
               >
                 <span class="font-mono-data text-[11px] text-muted">{{ item.index }}</span>
                 <span class="font-medium">{{ item.label }}</span>

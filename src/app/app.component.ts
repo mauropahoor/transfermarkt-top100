@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { catchError, map, of, startWith } from 'rxjs';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { catchError, filter, map, of, startWith } from 'rxjs';
 
 import { HealthResponse } from './core/models/api.models';
 import { ThemeService } from './core/services/theme.service';
@@ -25,10 +31,17 @@ interface HealthState {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.component.html',
+  host: {
+    '(document:keydown.escape)': 'closeMenu()',
+  },
 })
 export class AppComponent {
   private readonly api = inject(TmApiService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly theme = inject(ThemeService);
+  readonly menuOpen = signal<boolean>(false);
 
   readonly navSections: readonly NavSection[] = [
     { index: '01', label: 'Top 100', path: '/top100' },
@@ -51,4 +64,25 @@ export class AppComponent {
     ),
     { initialValue: { status: 'loading', data: null, error: null } },
   );
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.menuOpen.set(false);
+      });
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    if (this.menuOpen()) {
+      this.menuOpen.set(false);
+    }
+  }
 }
