@@ -1,0 +1,437 @@
+<div class="space-y-12">
+  <!-- 1. Faixa editorial assimétrica: Manchete + Destaque #1 (esq) vs Síntese vertical (dir) -->
+  <section class="grid grid-cols-1 gap-10 border-t-2 border-ink pt-7 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <div
+        class="flex flex-wrap items-center gap-3 font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted"
+      >
+        <span>01 · Recorte em 30/06</span>
+        <span>·</span>
+        @if (isFullPerformance()) {
+          <span class="text-accent">Valorização e desempenho (0–1)</span>
+        } @else {
+          <span>Somente valorização histórica</span>
+        }
+      </div>
+
+      <h2 class="mt-2 font-editorial text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+        Temporada {{ activeSeasonLabel() }}
+      </h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+        @if (isFullPerformance()) {
+          Classificação pela última avaliação vigente até 30 de junho, acompanhada de estatísticas
+          oficiais por clube e nota de desempenho calibrada por posição.
+        } @else {
+          Recorte anterior à série completa de minutagem e escalações: apresenta exclusivamente os
+          cem maiores valores de mercado vigentes em 30 de junho.
+        }
+      </p>
+
+      @if (leader(); as top) {
+        <div class="mt-7 border-t border-rule pt-5">
+          <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+            Líder do recorte atual · #{{ top.rank }} no ranking anual
+          </p>
+          <div class="mt-2 flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <a
+                [routerLink]="['/jogadores', top.player_id]"
+                class="font-editorial text-2xl font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                {{ top.player_name }}
+              </a>
+              <p class="mt-1 text-sm text-ink-secondary">
+                {{ top.club_name ?? 'Clube não informado' }} ·
+                {{ top.nationality ?? 'Nacionalidade não informada' }} ·
+                {{ top.age_in_season ?? '—' }} anos em 30/06
+              </p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="font-mono-data text-2xl font-medium text-accent">
+                {{ top.market_value_eur | eur }}
+              </div>
+              <div class="font-mono-data text-[11px] text-muted">
+                Avaliado em {{ top.valuation_date | dateBr }}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-4 text-xs">
+            @if (top.source_url | tmValueUrl; as vUrl) {
+              <a
+                [href]="vUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono-data text-ink underline decoration-muted underline-offset-4 hover:text-accent"
+              >
+                Conferir valor no Transfermarkt &#8599;
+              </a>
+            }
+            @if (top.source_url | tmStatsUrl: top.season_start_year; as sUrl) {
+              <a
+                [href]="sUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono-data text-ink-secondary underline decoration-rule underline-offset-4 hover:text-ink"
+              >
+                Estatísticas {{ top.season }} no Transfermarkt &#8599;
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <aside class="lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
+      <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+        Síntese do recorte filtrado
+      </p>
+
+      <dl class="mt-4 divide-y divide-rule border-y border-rule">
+        <div class="flex items-baseline justify-between py-3.5">
+          <dt class="text-sm text-ink-secondary">Atletas no recorte</dt>
+          <dd class="font-mono-data text-xl font-medium text-ink">{{ players().length }}</dd>
+        </div>
+        <div class="flex items-baseline justify-between py-3.5">
+          <dt class="text-sm text-ink-secondary">Valor acumulado</dt>
+          <dd class="font-mono-data text-xl font-medium text-ink">
+            {{ totalMarketValue() | eur }}
+          </dd>
+        </div>
+        <div class="flex items-baseline justify-between py-3.5">
+          <dt class="text-sm text-ink-secondary">Valor médio por atleta</dt>
+          <dd class="font-mono-data text-base font-medium text-ink">
+            {{ avgMarketValue() | eur }}
+          </dd>
+        </div>
+        <div class="flex items-baseline justify-between py-3.5">
+          <dt class="text-sm text-ink-secondary">Idade média em 30/06</dt>
+          <dd class="font-mono-data text-base font-medium text-ink">
+            @if (avgAge() !== null) {
+              {{ avgAge() | decimalBr: 2 }} anos
+            } @else {
+              —
+            }
+          </dd>
+        </div>
+        <div class="flex items-baseline justify-between py-3.5">
+          <dt class="text-sm text-ink-secondary">Nota média de desempenho</dt>
+          <dd class="font-mono-data text-base font-medium text-accent">
+            @if (isFullPerformance() && avgScore() !== null) {
+              {{ avgScore() | score: 3 }}
+            } @else {
+              <span class="text-xs font-normal text-muted">Sem índice (pré-2017/18)</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <!-- 2. Barra técnica de filtros -->
+  <section class="border-y border-rule bg-surface px-5 py-5 sm:px-6" aria-label="Filtros do ranking">
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-end">
+      <div class="md:col-span-2">
+        <label
+          for="seasonSelect"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Temporada
+        </label>
+        <select
+          id="seasonSelect"
+          class="mt-1.5 w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+          [value]="selectedSeasonSlug()"
+          (change)="onSeasonSelect($event)"
+        >
+          @for (item of seasonChoices(); track item.slug) {
+            <option [value]="item.slug">{{ item.season }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="md:col-span-4">
+        <span class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted">
+          Macro-posição
+        </span>
+        <div class="mt-1.5 grid grid-cols-5 border border-rule bg-paper" role="group" aria-label="Filtro de posição">
+          @for (opt of positionOptions; track opt.value) {
+            <button
+              type="button"
+              (click)="onPositionChange(opt.value)"
+              [attr.aria-pressed]="selectedPosition() === opt.value"
+              class="px-2 py-2 font-mono-data text-xs transition-colors"
+              [class]="
+                selectedPosition() === opt.value
+                  ? 'bg-ink font-medium text-paper'
+                  : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+              "
+            >
+              {{ opt.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="md:col-span-3">
+        <label
+          for="natSelect"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Nacionalidade
+        </label>
+        <select
+          id="natSelect"
+          class="mt-1.5 w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+          [value]="selectedNationality()"
+          (change)="onNationalitySelect($event)"
+        >
+          <option value="">Todas as nacionalidades</option>
+          @for (nat of nationalities(); track nat) {
+            <option [value]="nat">{{ nat }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="md:col-span-3">
+        <label
+          for="sortSelect"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Ordenação
+        </label>
+        <select
+          id="sortSelect"
+          class="mt-1.5 w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+          [value]="selectedSortId()"
+          (change)="onSortSelect($event)"
+        >
+          @for (opt of sortOptions; track opt.id) {
+            <option [value]="opt.id">{{ opt.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="md:col-span-5">
+        <label
+          for="clubInput"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Clube
+        </label>
+        <input
+          id="clubInput"
+          type="text"
+          placeholder="Filtrar por nome do clube (ex.: Barcelona, Arsenal)"
+          class="mt-1.5 w-full rounded-[2px] border border-rule bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+          [formControl]="clubControl"
+        />
+      </div>
+
+      <div class="md:col-span-2">
+        <label
+          for="minAgeInput"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Idade mín.
+        </label>
+        <input
+          id="minAgeInput"
+          type="number"
+          min="15"
+          max="45"
+          placeholder="15"
+          class="mt-1.5 w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono-data text-sm text-ink focus:border-ink focus:outline-none"
+          [value]="minAge() ?? ''"
+          (change)="onAgeInput('min', $event)"
+        />
+      </div>
+
+      <div class="md:col-span-2">
+        <label
+          for="maxAgeInput"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Idade máx.
+        </label>
+        <input
+          id="maxAgeInput"
+          type="number"
+          min="15"
+          max="45"
+          placeholder="45"
+          class="mt-1.5 w-full rounded-[2px] border border-rule bg-paper px-3 py-2 font-mono-data text-sm text-ink focus:border-ink focus:outline-none"
+          [value]="maxAge() ?? ''"
+          (change)="onAgeInput('max', $event)"
+        />
+      </div>
+
+      <div class="md:col-span-3 flex items-center justify-end">
+        @if (hasActiveFilters()) {
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="w-full rounded-[2px] border border-ink px-4 py-2 font-mono-data text-xs uppercase tracking-[0.08em] text-ink transition-colors hover:bg-ink hover:text-paper md:w-auto"
+          >
+            Limpar filtros
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Tabela principal -->
+  <section aria-label="Tabela do Top 100">
+    @if (loading()) {
+      <div class="border border-rule bg-surface px-6 py-12 text-center text-sm text-ink-secondary">
+        Carregando dados da temporada {{ activeSeasonLabel() }}...
+      </div>
+    } @else if (error()) {
+      <div class="border-l-2 border-danger bg-surface px-5 py-4 text-sm text-ink-secondary">
+        {{ error() }}
+      </div>
+    } @else if (players().length === 0) {
+      <div class="border border-rule bg-surface px-6 py-12 text-center text-sm text-ink-secondary">
+        Nenhum jogador encontrado com os filtros aplicados.
+      </div>
+    } @else {
+      <div class="overflow-x-auto border border-rule bg-surface">
+        <table class="w-full min-w-[860px] border-collapse text-left text-sm">
+          <thead>
+            <tr
+              class="border-b-2 border-ink bg-paper font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary"
+            >
+              <th class="px-3.5 py-3 text-right">#</th>
+              <th class="px-3.5 py-3">Jogador</th>
+              <th class="px-3.5 py-3">Pos.</th>
+              <th class="px-3.5 py-3 text-right">Idade</th>
+              <th class="px-3.5 py-3">Nacionalidade</th>
+              <th class="px-3.5 py-3">Clube (em 30/06)</th>
+              <th class="px-3.5 py-3 text-right">Valor de mercado</th>
+              @if (isFullPerformance()) {
+                <th class="px-3.5 py-3 text-right">Jogos / Min.</th>
+                <th class="px-3.5 py-3 text-right">G / A</th>
+                <th class="px-3.5 py-3 text-right">PPG</th>
+                <th class="px-3.5 py-3">Desempenho</th>
+              }
+              <th class="px-3.5 py-3 text-right">Fonte TM</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-subtle">
+            @for (p of players(); track p.player_id) {
+              <tr class="transition-colors hover:bg-paper">
+                <td class="px-3.5 py-3 text-right font-mono-data text-xs text-muted">
+                  {{ p.rank }}
+                </td>
+                <td class="px-3.5 py-3">
+                  <a
+                    [routerLink]="['/jogadores', p.player_id]"
+                    class="font-medium text-ink underline-offset-4 hover:text-accent hover:underline"
+                  >
+                    {{ p.player_name }}
+                  </a>
+                  @if (p.sub_position) {
+                    <div class="text-[11px] text-muted">{{ p.sub_position }}</div>
+                  }
+                </td>
+                <td class="px-3.5 py-3">
+                  <tm-position-tag [position]="p.macro_position" />
+                </td>
+                <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink">
+                  {{ p.age_in_season ?? '—' }}
+                </td>
+                <td class="px-3.5 py-3 text-ink-secondary">{{ p.nationality ?? '—' }}</td>
+                <td class="px-3.5 py-3 text-ink">{{ p.club_name ?? '—' }}</td>
+                <td class="px-3.5 py-3 text-right">
+                  <div class="font-mono-data font-medium text-ink">
+                    {{ p.market_value_eur | eur }}
+                  </div>
+                  <div class="font-mono-data text-[10px] text-muted">
+                    {{ p.valuation_date | dateBr }}
+                  </div>
+                </td>
+                @if (isFullPerformance()) {
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink-secondary">
+                    @if (p.has_performance_data) {
+                      {{ p.matches_played }} / {{ p.minutes_played | number }}&prime;
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink">
+                    @if (p.has_performance_data) {
+                      {{ p.goals ?? 0 }} / {{ p.assists ?? 0 }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink-secondary">
+                    {{ p.ppg | decimalBr: 2 }}
+                  </td>
+                  <td class="px-3.5 py-3">
+                    <tm-score-bar [score]="p.performance_score" />
+                  </td>
+                }
+                <td class="px-3.5 py-3 text-right">
+                  <tm-source-links
+                    [sourceUrl]="p.source_url"
+                    [seasonStartYear]="p.season_start_year"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- 4. Bloco assimétrico de visualização ECharts com @defer -->
+  @if (players().length > 0) {
+    <section class="grid grid-cols-1 gap-8 border-t border-rule pt-10 lg:grid-cols-12">
+      <div class="lg:col-span-4 flex flex-col justify-between gap-6">
+        <div>
+          <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+            Visualização comparativa
+          </p>
+          <h3 class="mt-2 font-editorial text-2xl font-medium tracking-tight text-ink">
+            {{ chartHeadline() }}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+            Leitura direta dos quinze primeiros registros retornados pelo filtro atual na temporada
+            {{ activeSeasonLabel() }}, diferenciados por macro-posição em campo.
+          </p>
+        </div>
+
+        <div class="border-t border-rule pt-4">
+          <p class="font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted">
+            Legenda posicional
+          </p>
+          <ul class="mt-3 space-y-2 text-xs text-ink-secondary">
+            @for (item of positionLegend(); track item.code) {
+              <li class="flex items-center gap-2.5">
+                <span class="inline-block h-2.5 w-2.5" [style.background-color]="item.color"></span>
+                <span class="font-mono-data font-medium text-ink">{{ item.code }}</span>
+                <span>{{ item.label }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 border border-rule bg-surface p-4 sm:p-6">
+        @defer (on viewport) {
+          <tm-echart-box
+            [option]="top15ChartOption()"
+            [height]="460"
+            [ariaLabel]="chartHeadline()"
+          />
+        } @placeholder {
+          <div class="flex h-[460px] items-center justify-center text-xs text-muted font-mono-data">
+            Preparando gráfico...
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,301 @@
+<div class="space-y-12">
+  <!-- 1. Faixa de busca editorial -->
+  <section class="border-t-2 border-ink pt-7">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-5">
+        <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+          03 · Dossiê individual
+        </p>
+        <h2 class="mt-2 font-editorial text-4xl font-medium tracking-tight text-ink">
+          Trajetória do Jogador
+        </h2>
+        <p class="mt-2 text-sm text-ink-secondary">
+          Consulte todas as aparições de um atleta no Top 100 entre 2010/11 e 2025/26. Cada dossiê
+          possui endereço próprio compartilhável.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <label
+          for="playerSearchInput"
+          class="block font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted"
+        >
+          Buscar atleta no histórico Top 100
+        </label>
+        <div class="relative mt-1.5">
+          <input
+            id="playerSearchInput"
+            type="text"
+            placeholder="Digite ao menos duas letras (ex.: Messi, Mbappé, Vinicius, Alisson)"
+            class="w-full rounded-[2px] border border-ink bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none"
+            [formControl]="searchControl"
+          />
+          @if (searching()) {
+            <span class="absolute right-3.5 top-3 font-mono-data text-[11px] text-muted">
+              buscando...
+            </span>
+          }
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+          <span class="font-mono-data text-[11px] uppercase tracking-[0.08em]">Atalhos:</span>
+          @for (shortcut of quickShortcuts; track shortcut.id) {
+            <button
+              type="button"
+              (click)="selectPlayer(shortcut.id, shortcut.name)"
+              class="text-ink-secondary underline decoration-rule underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              {{ shortcut.name }}
+            </button>
+          }
+        </div>
+
+        @if (searchResults().length > 0 && showResults()) {
+          <div
+            class="mt-3 max-h-64 divide-y divide-subtle overflow-y-auto border border-rule bg-surface"
+            role="listbox"
+            aria-label="Resultados da busca de atletas"
+          >
+            @for (item of searchResults(); track item.player_id) {
+              <button
+                type="button"
+                role="option"
+                (click)="selectPlayer(item.player_id)"
+                class="flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left text-sm transition-colors hover:bg-paper"
+              >
+                <div class="flex min-w-0 items-center gap-2.5">
+                  <tm-position-tag [position]="item.macro_position" />
+                  <span class="truncate font-medium text-ink">{{ item.player_name }}</span>
+                  <span class="truncate text-xs text-muted">
+                    {{ item.nationality ?? '—' }} · {{ item.latest_club_name ?? '—' }}
+                  </span>
+                </div>
+                <div class="shrink-0 font-mono-data text-xs text-ink-secondary">
+                  {{ item.appearances_in_top100 }}x · Pico {{ item.peak_market_value_eur | eur }}
+                </div>
+              </button>
+            }
+          </div>
+        } @else if (searchNoMatch() && showResults()) {
+          <p class="mt-2 text-xs text-muted">
+            Nenhum atleta encontrado no Top 100 histórico para "{{ searchControl.value }}".
+          </p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Dossiê do atleta selecionado -->
+  @if (loadingHistory()) {
+    <div class="border border-rule bg-surface px-6 py-12 text-center text-sm text-ink-secondary">
+      Carregando histórico do atleta...
+    </div>
+  } @else if (historyError()) {
+    <div class="border-l-2 border-danger bg-surface px-5 py-4 text-sm text-ink-secondary">
+      {{ historyError() }}
+    </div>
+  } @else {
+    @if (history(); as h) {
+      <section class="grid grid-cols-1 gap-10 border-t border-rule pt-9 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap items-center gap-3">
+            <tm-position-tag [position]="h.macro_position" />
+            <span class="font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted">
+              ID Transfermarkt: {{ h.player_id }}
+            </span>
+          </div>
+
+          <h3 class="mt-3 font-editorial text-4xl font-medium tracking-tight text-ink">
+            {{ h.player_name }}
+          </h3>
+          <p class="mt-2 text-sm text-ink-secondary">
+            {{ h.nationality ?? 'Nacionalidade não informada' }} · Nascimento:
+            {{ h.birth_date | dateBr }} · Último clube no Top 100:
+            <strong class="font-medium text-ink">{{ latestSeason()?.club_name ?? '—' }}</strong>
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-4 text-xs">
+            <button
+              type="button"
+              (click)="copyCurrentLink()"
+              class="rounded-[2px] border border-ink px-3.5 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink transition-colors hover:bg-ink hover:text-paper"
+            >
+              {{ copiedLink() ? 'Link copiado' : 'Copiar link do dossiê' }}
+            </button>
+            @if (latestSeason()?.source_url | tmValueUrl; as vUrl) {
+              <a
+                [href]="vUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono-data text-ink underline decoration-muted underline-offset-4 hover:text-accent"
+              >
+                Histórico de valor no Transfermarkt &#8599;
+              </a>
+            }
+          </div>
+        </div>
+
+        <aside class="lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
+          <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+            Resumo no Top 100
+          </p>
+          <dl class="mt-4 divide-y divide-rule border-y border-rule">
+            <div class="flex items-baseline justify-between py-3">
+              <dt class="text-sm text-ink-secondary">Temporadas no Top 100</dt>
+              <dd class="font-mono-data text-lg font-medium text-ink">
+                {{ h.appearances_in_top100 }}
+              </dd>
+            </div>
+            <div class="flex items-baseline justify-between py-3">
+              <dt class="text-sm text-ink-secondary">Pico de valor em 30/06</dt>
+              <dd class="font-mono-data text-lg font-medium text-accent">
+                {{ h.peak_market_value_eur | eur }}
+              </dd>
+            </div>
+            <div class="flex items-baseline justify-between py-3">
+              <dt class="text-sm text-ink-secondary">Melhor posição anual</dt>
+              <dd class="font-mono-data text-base font-medium text-ink">#{{ bestRank() }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between py-3">
+              <dt class="text-sm text-ink-secondary">Melhor nota de desempenho</dt>
+              <dd class="font-mono-data text-base font-medium text-accent">
+                @if (bestScore() !== null) {
+                  {{ bestScore() | score: 4 }}
+                } @else {
+                  <span class="text-xs font-normal text-muted">Sem índice no período</span>
+                }
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <!-- 3. Gráfico eixo duplo com @defer -->
+      <section class="grid grid-cols-1 gap-8 border-t border-rule pt-10 lg:grid-cols-12">
+        <div class="lg:col-span-4 flex flex-col justify-between gap-6">
+          <div>
+            <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+              Evolução combinada
+            </p>
+            <h4 class="mt-2 font-editorial text-2xl font-medium tracking-tight text-ink">
+              Valor de mercado e desempenho por temporada
+            </h4>
+            <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+              As barras representam a última avaliação vigente até 30 de junho de cada temporada em
+              que {{ h.player_name }} figurou no Top 100. A linha sobreposta exibe o índice de
+              desempenho (0 a 1) a partir de 2017/18.
+            </p>
+          </div>
+
+          <div class="space-y-2 border-t border-rule pt-4 text-xs text-ink-secondary">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-block h-2.5 w-4 bg-info"></span>
+              <span>Valor de mercado em 30/06 (€ M)</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-block h-[2px] w-4 bg-warn"></span>
+              <span>Nota de desempenho (0 a 1, desde 2017/18)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 border border-rule bg-surface p-4 sm:p-6">
+          @defer (on viewport) {
+            <tm-echart-box
+              [option]="trajectoryChartOption()"
+              [height]="370"
+              [ariaLabel]="'Trajetória de ' + h.player_name + ' no Top 100'"
+            />
+          } @placeholder {
+            <div class="flex h-[370px] items-center justify-center font-mono-data text-xs text-muted">
+              Preparando gráfico...
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- 4. Tabela cronológica completa -->
+      <section class="border-t border-rule pt-10">
+        <h4 class="mb-4 font-editorial text-2xl font-medium tracking-tight text-ink">
+          Registro por temporada
+        </h4>
+
+        <div class="overflow-x-auto border border-rule bg-surface">
+          <table class="w-full min-w-[820px] border-collapse text-left text-sm">
+            <thead>
+              <tr
+                class="border-b-2 border-ink bg-paper font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary"
+              >
+                <th class="px-3.5 py-3">Temporada</th>
+                <th class="px-3.5 py-3 text-right"># Top 100</th>
+                <th class="px-3.5 py-3 text-right">Idade</th>
+                <th class="px-3.5 py-3">Clube (em 30/06)</th>
+                <th class="px-3.5 py-3 text-right">Valor de mercado</th>
+                <th class="px-3.5 py-3 text-right">Jogos / Min.</th>
+                <th class="px-3.5 py-3 text-right">G / A</th>
+                <th class="px-3.5 py-3 text-right">PPG</th>
+                <th class="px-3.5 py-3">Desempenho</th>
+                <th class="px-3.5 py-3 text-right">Fonte TM</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-subtle">
+              @for (row of h.seasons; track row.season) {
+                <tr class="transition-colors hover:bg-paper">
+                  <td class="px-3.5 py-3 font-mono-data font-medium">
+                    <a
+                      [routerLink]="['/top100', row.season | seasonSlug]"
+                      class="text-ink underline decoration-rule underline-offset-4 hover:text-accent"
+                    >
+                      {{ row.season }}
+                    </a>
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink-secondary">
+                    #{{ row.rank }}
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink">
+                    {{ row.age_in_season ?? '—' }}
+                  </td>
+                  <td class="px-3.5 py-3 text-ink">{{ row.club_name ?? '—' }}</td>
+                  <td class="px-3.5 py-3 text-right">
+                    <div class="font-mono-data font-medium text-ink">
+                      {{ row.market_value_eur | eur }}
+                    </div>
+                    <div class="font-mono-data text-[10px] text-muted">
+                      {{ row.valuation_date | dateBr }}
+                    </div>
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink-secondary">
+                    @if (row.has_performance_data) {
+                      {{ row.matches_played }} / {{ row.minutes_played | number }}&prime;
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink">
+                    @if (row.has_performance_data) {
+                      {{ row.goals ?? 0 }} / {{ row.assists ?? 0 }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="px-3.5 py-3 text-right font-mono-data text-xs text-ink-secondary">
+                    {{ row.ppg | decimalBr: 2 }}
+                  </td>
+                  <td class="px-3.5 py-3">
+                    <tm-score-bar [score]="row.performance_score" />
+                  </td>
+                  <td class="px-3.5 py-3 text-right">
+                    <tm-source-links
+                      [sourceUrl]="row.source_url"
+                      [seasonStartYear]="row.season_start_year"
+                    />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

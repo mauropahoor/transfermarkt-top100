@@ -1,0 +1,392 @@
+<div class="space-y-14">
+  <!-- Cabeçalho editorial assimétrico -->
+  <section class="grid grid-cols-1 gap-10 border-t-2 border-ink pt-7 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+        04 · Transparência e reprodutibilidade
+      </p>
+      <h2 class="mt-2 font-editorial text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+        Metodologia, Auditoria e Veracidade
+      </h2>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+        Documentação aberta da base publicada: proveniência dos dados, provas criptográficas
+        SHA-256, contratos automáticos de integridade, exceções conhecidas, equações do índice e
+        verificação passo a passo da nota de qualquer atleta.
+      </p>
+    </div>
+
+    @if (audit(); as a) {
+      <aside class="lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
+        <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+          Metadados do contrato Gold
+        </p>
+        <dl class="mt-4 divide-y divide-rule border-y border-rule text-sm">
+          <div class="flex items-baseline justify-between gap-4 py-2.5">
+            <dt class="text-ink-secondary">Versão do contrato</dt>
+            <dd class="font-mono-data font-medium text-accent">
+              v{{ a.contract_version ?? '—' }}
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5">
+            <dt class="text-ink-secondary">Fonte primária</dt>
+            <dd class="text-right font-medium text-ink">
+              {{ a.source ?? 'Transfermarkt' }}
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5">
+            <dt class="text-ink-secondary">Regra de corte anual</dt>
+            <dd class="text-right text-ink">
+              {{ a.valuation_cutoff_rule ?? 'Última avaliação vigente até 30/06' }}
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5">
+            <dt class="text-ink-secondary">Universo de referência</dt>
+            <dd class="font-mono-data font-medium text-ink">
+              {{ a.reference_pool_rows ? (a.reference_pool_rows | number) : '—' }}
+              jogador-temporadas
+            </dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4 py-2.5">
+            <dt class="text-ink-secondary">Geração UTC</dt>
+            <dd class="font-mono-data text-xs text-ink-secondary">{{ formattedGeneratedAt() }}</dd>
+          </div>
+        </dl>
+      </aside>
+    }
+  </section>
+
+  @switch (auditState().status) {
+    @case ('loading') {
+      <div class="border border-rule bg-surface px-6 py-12 text-center text-sm text-ink-secondary">
+        Carregando relatório de auditoria em /api/analytics/audit...
+      </div>
+    }
+    @case ('error') {
+      <div class="border-l-2 border-danger bg-surface px-5 py-4 text-sm text-ink-secondary">
+        {{ auditState().error }}
+      </div>
+    }
+    @case ('ready') {
+      @if (audit(); as a) {
+        <!-- SEÇÃO I: Integridade Criptográfica e Contratos -->
+        <section class="space-y-8 border-t border-rule pt-10">
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+              <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+                Seção I · Integridade
+              </p>
+              <h3 class="mt-2 font-editorial text-3xl font-medium tracking-tight text-ink">
+                Hashes SHA-256 e Contratos de Qualidade
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                Cada arquivo publicado em <code>data/curated/</code> recebe assinatura SHA-256 no
+                momento da exportação. Qualquer alteração de um único byte nos dados muda o hash.
+              </p>
+            </div>
+
+            <div class="space-y-4 lg:col-span-8">
+              <div class="divide-y divide-subtle border border-rule bg-surface">
+                <div
+                  class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-3">
+                      <span class="font-mono-data text-xs font-medium text-ink">
+                        top100_by_season.parquet
+                      </span>
+                      <span class="font-mono-data text-[11px] text-muted">
+                        {{ parquetSizeLabel() }}
+                      </span>
+                    </div>
+                    <p class="mt-1 break-all font-mono-data text-[11px] text-ink-secondary">
+                      {{ a.parquet_sha256 ?? 'indisponível' }}
+                    </p>
+                  </div>
+                  @if (a.parquet_sha256) {
+                    <button
+                      type="button"
+                      (click)="copyHash('parquet', a.parquet_sha256)"
+                      class="shrink-0 rounded-[2px] border border-rule px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink"
+                    >
+                      {{ copiedKey() === 'parquet' ? 'Copiado' : 'Copiar SHA-256' }}
+                    </button>
+                  }
+                </div>
+
+                <div
+                  class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-3">
+                      <span class="font-mono-data text-xs font-medium text-ink">
+                        top100_by_season.csv
+                      </span>
+                      <span class="font-mono-data text-[11px] text-muted">
+                        {{ csvSizeLabel() }}
+                      </span>
+                    </div>
+                    <p class="mt-1 break-all font-mono-data text-[11px] text-ink-secondary">
+                      {{ a.csv_sha256 ?? 'indisponível' }}
+                    </p>
+                  </div>
+                  @if (a.csv_sha256) {
+                    <button
+                      type="button"
+                      (click)="copyHash('csv', a.csv_sha256)"
+                      class="shrink-0 rounded-[2px] border border-rule px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink"
+                    >
+                      {{ copiedKey() === 'csv' ? 'Copiado' : 'Copiar SHA-256' }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-rule bg-surface">
+                <table class="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr
+                      class="border-b-2 border-ink bg-paper font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary"
+                    >
+                      <th class="px-4 py-2.5">Status</th>
+                      <th class="px-4 py-2.5">Regra do contrato Gold</th>
+                      <th class="px-4 py-2.5">Evidência verificada</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-subtle">
+                    @for (chk of a.checks; track chk.check_name) {
+                      <tr>
+                        <td class="whitespace-nowrap px-4 py-2.5 font-mono-data text-[11px] font-medium">
+                          @if (chk.passed) {
+                            <span class="border-l-2 border-accent bg-accent-tint px-2 py-0.5 text-accent">
+                              APROVADO
+                            </span>
+                          } @else {
+                            <span class="border-l-2 border-danger bg-danger-tint px-2 py-0.5 text-danger">
+                              FALHOU
+                            </span>
+                          }
+                        </td>
+                        <td class="px-4 py-2.5 font-medium text-ink">{{ chk.check_name }}</td>
+                        <td class="px-4 py-2.5 font-mono-data text-xs text-ink-secondary">
+                          {{ chk.detail }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exceções transparentes -->
+          <div class="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-12">
+            <div class="lg:col-span-7">
+              <h4 class="font-editorial text-xl font-medium text-ink">
+                Registros sem minutos registrados em 2017/18–2025/26
+                ({{ a.unscored_in_full_performance }} de {{ a.full_performance_rows }})
+              </h4>
+              <p class="mt-1 mb-3 text-xs text-ink-secondary">
+                Atletas presentes no Top 100 por valor de mercado que não somaram minutos em
+                competições oficiais por clube na base daquela temporada mantêm
+                <code>performance_score = null</code> em vez de receber nota artificial.
+              </p>
+
+              @if (a.unscored_players.length > 0) {
+                <div class="overflow-x-auto border border-rule bg-surface">
+                  <table class="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr
+                        class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
+                      >
+                        <th class="px-3 py-2.5">Temp.</th>
+                        <th class="px-3 py-2.5">Jogador</th>
+                        <th class="px-3 py-2.5">Clube</th>
+                        <th class="px-3 py-2.5 text-right">Valor</th>
+                        <th class="px-3 py-2.5 text-right">Fonte TM</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-subtle">
+                      @for (u of a.unscored_players; track u.season + '-' + u.player_id) {
+                        <tr class="hover:bg-paper">
+                          <td class="px-3 py-2.5 font-mono-data text-ink-secondary">
+                            {{ u.season }}
+                          </td>
+                          <td class="px-3 py-2.5">
+                            <a
+                              [routerLink]="['/jogadores', u.player_id]"
+                              class="font-medium text-ink hover:text-accent hover:underline"
+                            >
+                              {{ u.player_name }}
+                            </a>
+                          </td>
+                          <td class="px-3 py-2.5 text-ink-secondary">{{ u.club_name ?? '—' }}</td>
+                          <td class="px-3 py-2.5 text-right font-mono-data text-ink">
+                            {{ u.market_value_eur | eur }}
+                          </td>
+                          <td class="px-3 py-2.5 text-right">
+                            <tm-source-links
+                              [sourceUrl]="u.source_url"
+                              [seasonStartYear]="u.season_start_year"
+                            />
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="border border-rule bg-surface px-4 py-3 text-xs text-accent">
+                  Todos os jogadores do recorte 2017/18–2025/26 possuem minutos registrados.
+                </p>
+              }
+            </div>
+
+            <div class="lg:col-span-5">
+              <h4 class="font-editorial text-xl font-medium text-ink">
+                Preenchimentos documentados de nacionalidade ({{ a.nationality_overrides.length }})
+              </h4>
+              <p class="mt-1 mb-3 text-xs text-ink-secondary">
+                Correções explícitas para atletas cujo snapshot original omitiu cidadania e país de
+                nascimento, mantendo 100% de completude no contrato Gold.
+              </p>
+
+              <div class="overflow-x-auto border border-rule bg-surface">
+                <table class="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr
+                      class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
+                    >
+                      <th class="px-3 py-2.5">ID TM</th>
+                      <th class="px-3 py-2.5">Jogador</th>
+                      <th class="px-3 py-2.5">Nacionalidade</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-subtle">
+                    @for (ov of a.nationality_overrides; track ov.player_id) {
+                      <tr>
+                        <td class="px-3 py-2.5 font-mono-data text-muted">{{ ov.player_id }}</td>
+                        <td class="px-3 py-2.5">
+                          <div class="font-medium text-ink">{{ ov.player_name }}</div>
+                          <div class="text-[11px] text-muted">{{ ov.reason }}</div>
+                        </td>
+                        <td class="px-3 py-2.5 font-medium text-accent">{{ ov.nationality }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO II: Metodologia Matemática Aberta -->
+        <section class="space-y-8 border-t border-rule pt-10">
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+              <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
+                Seção II · Formulação
+              </p>
+              <h3 class="mt-2 font-editorial text-3xl font-medium tracking-tight text-ink">
+                Metodologia Matemática Aberta
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                Para cada temporada entre 2017/18 e 2025/26, as taxas por 90 minutos em competições
+                oficiais por clube (excluindo seleções) são padronizadas por Z-score contra todos os
+                jogadores da mesma macro-posição com ao menos {{ a.min_reference_minutes ?? 900 }}
+                minutos na temporada, projetadas em [0, 1] pela função de distribuição acumulada
+                normal e combinadas pelos pesos da posição.
+              </p>
+            </div>
+
+            <div class="space-y-4 lg:col-span-8">
+              <div>
+                <p class="mb-1.5 font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted">
+                  Equação 1 · Nota composta de desempenho (0 a 1)
+                </p>
+                <tm-katex-block [expression]="formulaMain" />
+              </div>
+
+              <div>
+                <p class="mb-1.5 font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted">
+                  Equação 2 · Amortecimento Empirical Bayes para baixa minutagem (0 &lt; m &lt; 900)
+                </p>
+                <tm-katex-block [expression]="formulaShrinkage" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div class="lg:col-span-7">
+              <h4 class="mb-3 font-editorial text-xl font-medium text-ink">
+                Matriz de pesos por macro-posição (soma = 100%)
+              </h4>
+              <div class="overflow-x-auto border border-rule bg-surface">
+                <table class="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr
+                      class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
+                    >
+                      <th class="px-3.5 py-2.5">Posição</th>
+                      <th class="px-3.5 py-2.5">Dimensão</th>
+                      <th class="px-3.5 py-2.5 text-right">Peso</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-subtle">
+                    @for (w of positionWeightRows(); track w.position + '-' + w.component) {
+                      <tr>
+                        <td class="px-3.5 py-2"><tm-position-tag [position]="w.position" /></td>
+                        <td class="px-3.5 py-2 text-ink">{{ w.label }}</td>
+                        <td class="px-3.5 py-2 text-right font-mono-data font-medium text-ink">
+                          {{ w.percent.toFixed(0) }}%
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <h4 class="mb-3 font-editorial text-xl font-medium text-ink">
+                Ponderação por nível competitivo
+              </h4>
+              <div class="overflow-x-auto border border-rule bg-surface">
+                <table class="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr
+                      class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
+                    >
+                      <th class="px-3.5 py-2.5">Tier</th>
+                      <th class="px-3.5 py-2.5 text-right">Peso</th>
+                      <th class="px-3.5 py-2.5">Competições incluídas</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-subtle">
+                    @for (tier of a.competition_tier_weights; track tier.tier) {
+                      <tr>
+                        <td class="whitespace-nowrap px-3.5 py-2.5 font-mono-data font-medium text-ink">
+                          {{ tier.tier }}
+                        </td>
+                        <td class="px-3.5 py-2.5 text-right font-mono-data font-medium text-accent">
+                          {{ tier.weight.toFixed(2) }}
+                        </td>
+                        <td class="px-3.5 py-2.5 text-ink-secondary">{{ tier.competitions }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO III: Cálculo de Performance (componente dedicado) -->
+        <tm-performance-calc
+          [seasons]="fullPerformanceSeasons()"
+          [positionWeights]="a.default_position_weights"
+          [minReferenceMinutes]="a.min_reference_minutes ?? 900"
+        />
+      }
+    }
+  }
+</div>

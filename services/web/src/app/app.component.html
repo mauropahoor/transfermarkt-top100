@@ -1,0 +1,115 @@
+<div class="min-h-screen flex flex-col bg-paper text-ink">
+  <header class="border-b border-rule bg-paper">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="flex flex-col gap-6 py-7 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-xl">
+          <a
+            routerLink="/top100"
+            class="block font-editorial text-3xl font-medium tracking-tight text-ink sm:text-4xl"
+          >
+            Mercado &amp; Rendimento
+          </a>
+          <p class="mt-1.5 text-sm text-ink-secondary">
+            Os cem jogadores mais valorizados do futebol mundial a cada temporada, segundo
+            avaliações históricas e estatísticas oficiais do Transfermarkt.
+          </p>
+        </div>
+
+        <div class="flex flex-col items-start gap-4 lg:items-end">
+          <button
+            type="button"
+            (click)="theme.toggle()"
+            [attr.aria-pressed]="theme.isDark()"
+            [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+            class="inline-flex items-center gap-2 rounded-[2px] border border-rule bg-surface px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+          >
+            @if (theme.isDark()) {
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                />
+              </svg>
+              <span>Modo claro</span>
+            } @else {
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span>Modo escuro</span>
+            }
+          </button>
+
+          <nav class="flex flex-wrap gap-x-7 gap-y-2" aria-label="Seções do estudo">
+            @for (item of navSections; track item.path) {
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="text-ink border-ink"
+                [routerLinkActiveOptions]="{ exact: false }"
+                class="group inline-flex items-baseline gap-2 border-b-2 border-transparent pb-1.5 text-sm text-ink-secondary transition-colors hover:border-muted hover:text-ink"
+              >
+                <span class="font-mono-data text-[11px] text-muted">{{ item.index }}</span>
+                <span class="font-medium">{{ item.label }}</span>
+              </a>
+            }
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-12">
+    @if (healthState().status === 'error') {
+      <div class="mb-8 border-l-2 border-danger bg-surface px-5 py-4 text-sm text-ink-secondary">
+        <p class="font-medium text-ink">Sem resposta do serviço de dados</p>
+        <p class="mt-1">{{ healthState().error }}</p>
+      </div>
+    }
+    <router-outlet />
+  </main>
+
+  <footer class="mt-12 border-t border-rule bg-subtle/60">
+    <div class="mx-auto max-w-7xl px-5 py-6 sm:px-8">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3 text-[11px] uppercase tracking-[0.12em] text-muted font-mono-data"
+      >
+        <span>Série histórica 2010/11 – 2025/26 · Corte anual 30/06</span>
+        <div class="flex items-center gap-4">
+          @switch (healthState().status) {
+            @case ('loading') {
+              <span>Conectando à base</span>
+            }
+            @case ('error') {
+              <span class="text-danger">API fora do ar</span>
+            }
+            @case ('ready') {
+              @if (healthState().data; as h) {
+                <span class="text-accent">
+                  Base ativa · v{{ h.contract_version ?? '-' }} ·
+                  {{ h.total_rows ?? 0 }} registros
+                </span>
+              }
+            }
+          }
+        </div>
+      </div>
+
+      <div class="pt-3 text-xs text-muted">
+        <span>Fonte primária: Transfermarkt</span>
+      </div>
+    </div>
+  </footer>
+</div>
