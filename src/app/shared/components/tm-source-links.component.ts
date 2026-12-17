@@ -7,13 +7,13 @@ import { buildTmMarketValueUrl, buildTmSeasonStatsUrl } from '../../core/utils/t
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="font-mono-data text-[11px] whitespace-nowrap">
+    <span class="inline-flex items-center gap-3 font-mono-data text-xs whitespace-nowrap sm:text-[11px]">
       @if (valueUrl(); as vUrl) {
         <a
           [href]="vUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-ink underline decoration-rule underline-offset-2 transition-colors hover:text-accent hover:decoration-accent"
+          class="inline-flex min-h-9 items-center text-ink underline decoration-rule underline-offset-2 transition-colors hover:text-accent hover:decoration-accent sm:min-h-0"
         >
           Valor &#8599;
         </a>
@@ -23,7 +23,7 @@ import { buildTmMarketValueUrl, buildTmSeasonStatsUrl } from '../../core/utils/t
           [href]="sUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="ml-2.5 text-ink-secondary underline decoration-rule underline-offset-2 transition-colors hover:text-ink"
+          class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule underline-offset-2 transition-colors hover:text-ink sm:min-h-0"
         >
           Stats &#8599;
         </a>

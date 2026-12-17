@@ -16,7 +16,7 @@ import katex from 'katex';
   template: `
     <div
       #formulaHost
-      class="overflow-x-auto border border-rule bg-surface px-5 py-4 text-center"
+      class="max-w-full overflow-x-auto border border-rule bg-surface px-3 py-3 text-center sm:px-5 sm:py-4"
     ></div>
   `,
 })

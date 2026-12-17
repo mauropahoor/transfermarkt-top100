@@ -13,6 +13,7 @@ import {
 } from '../../core/models/api.models';
 import { ThemeService } from '../../core/services/theme.service';
 import { TmApiService } from '../../core/services/tm-api.service';
+import { ViewportService } from '../../core/services/viewport.service';
 import { PositionStyle, formatEur } from '../../core/utils/formatters';
 import { EchartBoxComponent } from '../../shared/components/echart-box.component';
 import { DecimalBrPipe, EurPipe } from '../../shared/pipes/format.pipes';
@@ -42,6 +43,9 @@ interface PositionDistributionRow {
 export class EvolutionPageComponent {
   private readonly api = inject(TmApiService);
   private readonly theme = inject(ThemeService);
+  private readonly viewport = inject(ViewportService);
+
+  readonly isCompact = this.viewport.isCompact;
 
   readonly summaryState = toSignal(
     this.api.getSummary().pipe(
@@ -100,6 +104,7 @@ export class EvolutionPageComponent {
 
   readonly inflationChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
+    const compact = this.isCompact();
     const seasons = this.summary()?.seasons ?? [];
     const labels = seasons.map((s) => s.season);
     const maxVals = seasons.map((s) => Number((s.max_market_value_eur / 1_000_000).toFixed(1)));
@@ -108,9 +113,16 @@ export class EvolutionPageComponent {
 
     return {
       backgroundColor: 'transparent',
-      grid: { left: 56, right: 24, top: 28, bottom: 42 },
+      grid: {
+        left: compact ? 8 : 12,
+        right: compact ? 12 : 20,
+        top: 28,
+        bottom: compact ? 44 : 40,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
         textStyle: {
@@ -127,17 +139,20 @@ export class EvolutionPageComponent {
         axisLabel: {
           color: chartTheme.axisSecondaryLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 10,
-          rotate: 35,
+          fontSize: compact ? 9 : 10,
+          rotate: compact ? 45 : 35,
+          interval: compact ? 2 : 'auto',
+          hideOverlap: true,
         },
       },
       yAxis: {
         type: 'value',
+        splitNumber: compact ? 4 : 5,
         splitLine: { lineStyle: { color: chartTheme.splitLine } },
         axisLabel: {
           color: chartTheme.axisLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 11,
+          fontSize: compact ? 10 : 11,
           formatter: (v: number) => `€${v}M`,
         },
       },
@@ -146,7 +161,7 @@ export class EvolutionPageComponent {
           name: 'Top 1',
           type: 'line',
           data: maxVals,
-          symbolSize: 6,
+          symbolSize: compact ? 5 : 6,
           lineStyle: { color: chartTheme.seriesDanger, width: 2 },
           itemStyle: { color: chartTheme.seriesDanger },
           markLine: {
@@ -154,10 +169,10 @@ export class EvolutionPageComponent {
             symbol: 'none',
             lineStyle: { color: chartTheme.axisLabel, type: 'dashed', width: 1.5 },
             label: {
-              formatter: 'Início 2017/18 (Score)',
+              formatter: compact ? '2017/18' : 'Início 2017/18 (Score)',
               color: chartTheme.axisSecondaryLabel,
               fontFamily: chartTheme.fontMono,
-              fontSize: 10,
+              fontSize: compact ? 9 : 10,
               position: 'insideEndTop',
             },
             data: [{ xAxis: '2017/18' }],
@@ -167,7 +182,7 @@ export class EvolutionPageComponent {
           name: 'Média Top 100',
           type: 'line',
           data: avgVals,
-          symbolSize: 7,
+          symbolSize: compact ? 5 : 7,
           lineStyle: { color: chartTheme.seriesPrimary, width: 2.5 },
           itemStyle: { color: chartTheme.seriesPrimary },
         },
@@ -175,7 +190,7 @@ export class EvolutionPageComponent {
           name: 'Mediana Top 100',
           type: 'line',
           data: medVals,
-          symbolSize: 5,
+          symbolSize: compact ? 4 : 5,
           lineStyle: { color: chartTheme.seriesAccent, width: 2, type: 'dashed' },
           itemStyle: { color: chartTheme.seriesAccent },
         },
@@ -185,12 +200,20 @@ export class EvolutionPageComponent {
 
   readonly ageChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
+    const compact = this.isCompact();
     const seasons = this.summary()?.seasons ?? [];
     return {
       backgroundColor: 'transparent',
-      grid: { left: 48, right: 20, top: 20, bottom: 42 },
+      grid: {
+        left: compact ? 8 : 12,
+        right: compact ? 12 : 16,
+        top: 20,
+        bottom: compact ? 44 : 40,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
         textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
@@ -203,19 +226,22 @@ export class EvolutionPageComponent {
         axisLabel: {
           color: chartTheme.axisSecondaryLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 10,
-          rotate: 35,
+          fontSize: compact ? 9 : 10,
+          rotate: compact ? 45 : 35,
+          interval: compact ? 2 : 'auto',
+          hideOverlap: true,
         },
       },
       yAxis: {
         type: 'value',
         min: 23.5,
         max: 26.8,
+        splitNumber: compact ? 4 : 5,
         splitLine: { lineStyle: { color: chartTheme.splitLine } },
         axisLabel: {
           color: chartTheme.axisLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 11,
+          fontSize: compact ? 10 : 11,
           formatter: (v: number) => v.toFixed(1),
         },
       },
@@ -224,7 +250,7 @@ export class EvolutionPageComponent {
           name: 'Idade média',
           type: 'line',
           data: seasons.map((s) => s.avg_age ?? 0),
-          symbolSize: 7,
+          symbolSize: compact ? 5 : 7,
           lineStyle: { color: chartTheme.seriesInfo, width: 2.5 },
           itemStyle: { color: chartTheme.seriesInfo },
           areaStyle: { color: chartTheme.seriesInfoArea },
@@ -235,10 +261,12 @@ export class EvolutionPageComponent {
 
   readonly positionChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
+    const compact = this.isCompact();
     return {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
+        confine: true,
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
         textStyle: { color: chartTheme.tooltipText, fontSize: 12 },
@@ -247,12 +275,12 @@ export class EvolutionPageComponent {
       series: [
         {
           type: 'pie',
-          radius: ['52%', '82%'],
+          radius: compact ? ['44%', '70%'] : ['52%', '82%'],
           avoidLabelOverlap: true,
           label: {
             color: chartTheme.axisCategoryLabel,
             fontFamily: chartTheme.fontMono,
-            fontSize: 11,
+            fontSize: compact ? 10 : 11,
             formatter: '{b} {d}%',
           },
           itemStyle: { borderColor: chartTheme.pieBorder, borderWidth: 2 },
@@ -269,13 +297,13 @@ export class EvolutionPageComponent {
   readonly nationalitiesChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
     const items = [...(this.summary()?.top_nationalities ?? [])].reverse();
-    return this.buildHorizontalBarOption(items, chartTheme.seriesTeal, chartTheme);
+    return this.buildHorizontalBarOption(items, chartTheme.seriesTeal, chartTheme, this.isCompact());
   });
 
   readonly clubsChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
     const items = [...(this.summary()?.top_clubs ?? [])].reverse();
-    return this.buildHorizontalBarOption(items, chartTheme.seriesInfo, chartTheme);
+    return this.buildHorizontalBarOption(items, chartTheme.seriesInfo, chartTheme, this.isCompact());
   });
 
   private resolvePosition(
@@ -292,12 +320,20 @@ export class EvolutionPageComponent {
     items: CountItem[],
     barColor: string,
     chartTheme: ChartTheme,
+    compact: boolean,
   ): EChartsOption {
     return {
       backgroundColor: 'transparent',
-      grid: { left: 145, right: 48, top: 10, bottom: 24 },
+      grid: {
+        left: compact ? 8 : 12,
+        right: compact ? 36 : 48,
+        top: 10,
+        bottom: 24,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         axisPointer: { type: 'shadow' },
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
@@ -318,11 +354,13 @@ export class EvolutionPageComponent {
       },
       xAxis: {
         type: 'value',
+        splitNumber: compact ? 3 : 5,
         splitLine: { lineStyle: { color: chartTheme.splitLine } },
         axisLabel: {
           color: chartTheme.axisLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 11,
+          fontSize: compact ? 10 : 11,
+          hideOverlap: true,
         },
       },
       yAxis: {
@@ -333,13 +371,15 @@ export class EvolutionPageComponent {
         axisLabel: {
           color: chartTheme.axisCategoryLabel,
           fontFamily: chartTheme.fontSans,
-          fontSize: 12,
+          fontSize: compact ? 11 : 12,
+          width: compact ? 92 : 140,
+          overflow: 'truncate',
         },
       },
       series: [
         {
           type: 'bar',
-          barWidth: 15,
+          barWidth: compact ? 13 : 15,
           data: items.map((i) => i.count),
           itemStyle: { color: barColor },
           label: {
@@ -347,7 +387,7 @@ export class EvolutionPageComponent {
             position: 'right',
             color: chartTheme.axisSecondaryLabel,
             fontFamily: chartTheme.fontMono,
-            fontSize: 11,
+            fontSize: compact ? 10 : 11,
           },
         },
       ],

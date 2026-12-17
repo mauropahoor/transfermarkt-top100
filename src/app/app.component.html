@@ -1,27 +1,67 @@
-<div class="min-h-screen flex flex-col bg-paper text-ink">
+<div class="min-h-screen flex flex-col overflow-x-clip bg-paper text-ink">
   <header class="border-b border-rule bg-paper">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8">
-      <div class="flex flex-col gap-6 py-7 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-xl">
-          <a
-            routerLink="/top100"
-            class="block font-editorial text-3xl font-medium tracking-tight text-ink sm:text-4xl"
-          >
-            Mercado &amp; Rendimento
-          </a>
-          <p class="mt-1.5 text-sm text-ink-secondary">
-            Os cem jogadores mais valorizados do futebol mundial a cada temporada, segundo
-            avaliações históricas e estatísticas oficiais do Transfermarkt.
-          </p>
-        </div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-5 py-5 sm:py-6 lg:flex-row lg:items-end lg:justify-between lg:py-7">
+        <div class="flex items-start justify-between gap-4 lg:block lg:max-w-xl">
+          <div class="min-w-0">
+            <a
+              routerLink="/top100"
+              class="block font-editorial text-2xl font-medium tracking-tight text-ink sm:text-3xl lg:text-4xl"
+            >
+              Mercado &amp; Rendimento
+            </a>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+              Os cem jogadores mais valorizados do futebol mundial a cada temporada, segundo
+              avaliações históricas e estatísticas oficiais do Transfermarkt.
+            </p>
+          </div>
 
-        <div class="flex flex-col items-start gap-4 lg:items-end">
+          <!-- Alternador de tema compacto no topo direito em mobile/tablet -->
           <button
             type="button"
             (click)="theme.toggle()"
             [attr.aria-pressed]="theme.isDark()"
             [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
-            class="inline-flex items-center gap-2 rounded-[2px] border border-rule bg-surface px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+            class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[2px] border border-rule bg-surface px-3 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary transition-colors hover:border-ink hover:text-ink lg:hidden"
+          >
+            @if (theme.isDark()) {
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                />
+              </svg>
+              <span class="hidden sm:inline">Modo claro</span>
+            } @else {
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <span class="hidden sm:inline">Modo escuro</span>
+            }
+          </button>
+        </div>
+
+        <div class="flex min-w-0 flex-col items-stretch gap-3 lg:items-end lg:gap-4">
+          <button
+            type="button"
+            (click)="theme.toggle()"
+            [attr.aria-pressed]="theme.isDark()"
+            [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+            class="hidden min-h-10 items-center gap-2 rounded-[2px] border border-rule bg-surface px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary transition-colors hover:border-ink hover:text-ink lg:inline-flex"
           >
             @if (theme.isDark()) {
               <svg
@@ -53,13 +93,16 @@
             }
           </button>
 
-          <nav class="flex flex-wrap gap-x-7 gap-y-2" aria-label="Seções do estudo">
+          <nav
+            class="no-scrollbar -mx-4 flex gap-x-5 overflow-x-auto border-t border-rule/70 px-4 pt-2 sm:mx-0 sm:flex-wrap sm:gap-x-7 sm:border-t-0 sm:px-0 sm:pt-0"
+            aria-label="Seções do estudo"
+          >
             @for (item of navSections; track item.path) {
               <a
                 [routerLink]="item.path"
                 routerLinkActive="text-ink border-ink"
                 [routerLinkActiveOptions]="{ exact: false }"
-                class="group inline-flex items-baseline gap-2 border-b-2 border-transparent pb-1.5 text-sm text-ink-secondary transition-colors hover:border-muted hover:text-ink"
+                class="group inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent py-2 text-sm text-ink-secondary transition-colors hover:border-muted hover:text-ink sm:min-h-0 sm:pb-1.5 sm:pt-1"
               >
                 <span class="font-mono-data text-[11px] text-muted">{{ item.index }}</span>
                 <span class="font-medium">{{ item.label }}</span>
@@ -71,20 +114,20 @@
     </div>
   </header>
 
-  <main class="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8 sm:py-12">
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
     @if (healthState().status === 'error') {
-      <div class="mb-8 border-l-2 border-danger bg-surface px-5 py-4 text-sm text-ink-secondary">
+      <div class="mb-8 border-l-2 border-danger bg-surface px-4 py-4 text-sm text-ink-secondary sm:px-5">
         <p class="font-medium text-ink">Sem resposta do serviço de dados</p>
-        <p class="mt-1">{{ healthState().error }}</p>
+        <p class="mt-1 break-words">{{ healthState().error }}</p>
       </div>
     }
     <router-outlet />
   </main>
 
-  <footer class="mt-12 border-t border-rule bg-subtle/60">
-    <div class="mx-auto max-w-7xl px-5 py-6 sm:px-8">
+  <footer class="mt-10 border-t border-rule bg-subtle/60 sm:mt-12">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div
-        class="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3 text-[11px] uppercase tracking-[0.12em] text-muted font-mono-data"
+        class="flex flex-col gap-2 border-b border-rule pb-3 font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3"
       >
         <span>Série histórica 2010/11 – 2025/26 · Corte anual 30/06</span>
         <div class="flex items-center gap-4">

@@ -81,3 +81,21 @@ html.dark {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Barra de rolagem discreta em menus horizontais no mobile */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Escala confortável de fórmulas KaTeX em telas estreitas */
+@media (max-width: 639px) {
+  .katex-display {
+    font-size: 0.9em;
+    margin: 0.25em 0;
+  }
+}

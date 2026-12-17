@@ -22,6 +22,7 @@ import {
 } from '../../core/models/api.models';
 import { ThemeService } from '../../core/services/theme.service';
 import { TmApiService } from '../../core/services/tm-api.service';
+import { ViewportService } from '../../core/services/viewport.service';
 import { PositionStyle, formatEur, seasonToSlug } from '../../core/utils/formatters';
 import { EchartBoxComponent } from '../../shared/components/echart-box.component';
 import { PositionTagComponent } from '../../shared/components/position-tag.component';
@@ -111,8 +112,11 @@ function parseAgeParam(raw: string | undefined): number | null {
 export class Top100PageComponent {
   private readonly api = inject(TmApiService);
   private readonly theme = inject(ThemeService);
+  private readonly viewport = inject(ViewportService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly isCompact = this.viewport.isCompact;
 
   // Parâmetros de rota e query params injetados diretamente via withComponentInputBinding()
   readonly seasonSlug = input<string | undefined>(undefined);
@@ -245,6 +249,7 @@ export class Top100PageComponent {
   readonly top15ChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
     const posMeta = this.theme.positionMeta();
+    const compact = this.isCompact();
     const byScore = this.chartByScore();
     const subset = this.players()
       .filter((p) => (byScore ? p.performance_score !== null : true))
@@ -264,9 +269,16 @@ export class Top100PageComponent {
 
     return {
       backgroundColor: 'transparent',
-      grid: { left: 155, right: 64, top: 14, bottom: 28 },
+      grid: {
+        left: compact ? 8 : 12,
+        right: compact ? 48 : 64,
+        top: 12,
+        bottom: 26,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         axisPointer: { type: 'shadow' },
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
@@ -297,11 +309,13 @@ export class Top100PageComponent {
       xAxis: {
         type: 'value',
         max: byScore ? 1 : undefined,
+        splitNumber: compact ? 3 : 5,
         splitLine: { lineStyle: { color: chartTheme.splitLine } },
         axisLabel: {
           color: chartTheme.axisLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 11,
+          fontSize: compact ? 10 : 11,
+          hideOverlap: true,
           formatter: (v: number) => (byScore ? v.toFixed(1) : `€${v}M`),
         },
       },
@@ -313,20 +327,22 @@ export class Top100PageComponent {
         axisLabel: {
           color: chartTheme.axisCategoryLabel,
           fontFamily: chartTheme.fontSans,
-          fontSize: 12,
+          fontSize: compact ? 11 : 12,
+          width: compact ? 96 : 148,
+          overflow: 'truncate',
         },
       },
       series: [
         {
           type: 'bar',
-          barWidth: 16,
+          barWidth: compact ? 13 : 16,
           data: dataPoints,
           label: {
             show: true,
             position: 'right',
             color: chartTheme.axisSecondaryLabel,
             fontFamily: chartTheme.fontMono,
-            fontSize: 11,
+            fontSize: compact ? 10 : 11,
             formatter: (p: unknown) => {
               const item = p as { value?: number };
               const val = item.value ?? 0;

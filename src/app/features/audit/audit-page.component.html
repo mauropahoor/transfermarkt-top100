@@ -1,11 +1,11 @@
-<div class="space-y-14">
+<div class="space-y-10 sm:space-y-14">
   <!-- Cabeçalho editorial assimétrico -->
-  <section class="grid grid-cols-1 gap-10 border-t-2 border-ink pt-7 lg:grid-cols-12">
-    <div class="lg:col-span-7">
+  <section class="grid grid-cols-1 gap-8 border-t-2 border-ink pt-6 sm:pt-7 lg:grid-cols-12 lg:gap-10">
+    <div class="min-w-0 lg:col-span-7">
       <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
         04 · Transparência e reprodutibilidade
       </p>
-      <h2 class="mt-2 font-editorial text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+      <h2 class="mt-2 font-editorial text-2xl font-medium tracking-tight text-ink sm:text-4xl lg:text-5xl">
         Metodologia, Auditoria e Veracidade
       </h2>
       <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary">
@@ -16,37 +16,37 @@
     </div>
 
     @if (audit(); as a) {
-      <aside class="lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
+      <aside class="min-w-0 lg:col-span-5 lg:border-l lg:border-rule lg:pl-8">
         <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
           Metadados do contrato Gold
         </p>
         <dl class="mt-4 divide-y divide-rule border-y border-rule text-sm">
-          <div class="flex items-baseline justify-between gap-4 py-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
             <dt class="text-ink-secondary">Versão do contrato</dt>
             <dd class="font-mono-data font-medium text-accent">
               v{{ a.contract_version ?? '—' }}
             </dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4 py-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
             <dt class="text-ink-secondary">Fonte primária</dt>
-            <dd class="text-right font-medium text-ink">
+            <dd class="break-words text-left font-medium text-ink sm:text-right">
               {{ a.source ?? 'Transfermarkt' }}
             </dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4 py-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
             <dt class="text-ink-secondary">Regra de corte anual</dt>
-            <dd class="text-right text-ink">
+            <dd class="break-words text-left text-ink sm:text-right">
               {{ a.valuation_cutoff_rule ?? 'Última avaliação vigente até 30/06' }}
             </dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4 py-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
             <dt class="text-ink-secondary">Universo de referência</dt>
             <dd class="font-mono-data font-medium text-ink">
               {{ a.reference_pool_rows ? (a.reference_pool_rows | number) : '—' }}
               jogador-temporadas
             </dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4 py-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
             <dt class="text-ink-secondary">Geração UTC</dt>
             <dd class="font-mono-data text-xs text-ink-secondary">{{ formattedGeneratedAt() }}</dd>
           </div>
@@ -57,25 +57,25 @@
 
   @switch (auditState().status) {
     @case ('loading') {
-      <div class="border border-rule bg-surface px-6 py-12 text-center text-sm text-ink-secondary">
-        Carregando relatório de auditoria em /api/analytics/audit...
+      <div class="border border-rule bg-surface px-5 py-12 text-center text-sm text-ink-secondary">
+        Carregando relatório de auditoria...
       </div>
     }
     @case ('error') {
-      <div class="border-l-2 border-danger bg-surface px-5 py-4 text-sm text-ink-secondary">
+      <div class="border-l-2 border-danger bg-surface px-4 py-4 text-sm text-ink-secondary sm:px-5">
         {{ auditState().error }}
       </div>
     }
     @case ('ready') {
       @if (audit(); as a) {
         <!-- SEÇÃO I: Integridade Criptográfica e Contratos -->
-        <section class="space-y-8 border-t border-rule pt-10">
-          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div class="lg:col-span-4">
+        <section class="space-y-8 border-t border-rule pt-8 sm:pt-10">
+          <div class="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
+            <div class="min-w-0 lg:col-span-4">
               <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
                 Seção I · Integridade
               </p>
-              <h3 class="mt-2 font-editorial text-3xl font-medium tracking-tight text-ink">
+              <h3 class="mt-2 font-editorial text-2xl font-medium tracking-tight text-ink sm:text-3xl">
                 Hashes SHA-256 e Contratos de Qualidade
               </h3>
               <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
@@ -84,13 +84,13 @@
               </p>
             </div>
 
-            <div class="space-y-4 lg:col-span-8">
+            <div class="min-w-0 space-y-4 lg:col-span-8">
               <div class="divide-y divide-subtle border border-rule bg-surface">
                 <div
-                  class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                 >
                   <div class="min-w-0">
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span class="font-mono-data text-xs font-medium text-ink">
                         top100_by_season.parquet
                       </span>
@@ -106,7 +106,7 @@
                     <button
                       type="button"
                       (click)="copyHash('parquet', a.parquet_sha256)"
-                      class="shrink-0 rounded-[2px] border border-rule px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink"
+                      class="min-h-11 w-full shrink-0 rounded-[2px] border border-rule px-3.5 py-2 font-mono-data text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink sm:min-h-9 sm:w-auto sm:px-3 sm:py-1.5"
                     >
                       {{ copiedKey() === 'parquet' ? 'Copiado' : 'Copiar SHA-256' }}
                     </button>
@@ -114,10 +114,10 @@
                 </div>
 
                 <div
-                  class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                 >
                   <div class="min-w-0">
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span class="font-mono-data text-xs font-medium text-ink">
                         top100_by_season.csv
                       </span>
@@ -133,7 +133,7 @@
                     <button
                       type="button"
                       (click)="copyHash('csv', a.csv_sha256)"
-                      class="shrink-0 rounded-[2px] border border-rule px-3 py-1.5 font-mono-data text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink"
+                      class="min-h-11 w-full shrink-0 rounded-[2px] border border-rule px-3.5 py-2 font-mono-data text-[11px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-ink sm:min-h-9 sm:w-auto sm:px-3 sm:py-1.5"
                     >
                       {{ copiedKey() === 'csv' ? 'Copiado' : 'Copiar SHA-256' }}
                     </button>
@@ -142,20 +142,20 @@
               </div>
 
               <div class="overflow-x-auto border border-rule bg-surface">
-                <table class="w-full border-collapse text-left text-sm">
+                <table class="w-full min-w-[540px] border-collapse text-left text-sm">
                   <thead>
                     <tr
                       class="border-b-2 border-ink bg-paper font-mono-data text-[11px] uppercase tracking-[0.08em] text-ink-secondary"
                     >
-                      <th class="px-4 py-2.5">Status</th>
-                      <th class="px-4 py-2.5">Regra do contrato Gold</th>
-                      <th class="px-4 py-2.5">Evidência verificada</th>
+                      <th class="px-3.5 py-2.5 sm:px-4">Status</th>
+                      <th class="px-3.5 py-2.5 sm:px-4">Regra do contrato Gold</th>
+                      <th class="px-3.5 py-2.5 sm:px-4">Evidência verificada</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-subtle">
                     @for (chk of a.checks; track chk.check_name) {
                       <tr>
-                        <td class="whitespace-nowrap px-4 py-2.5 font-mono-data text-[11px] font-medium">
+                        <td class="whitespace-nowrap px-3.5 py-2.5 font-mono-data text-[11px] font-medium sm:px-4">
                           @if (chk.passed) {
                             <span class="border-l-2 border-accent bg-accent-tint px-2 py-0.5 text-accent">
                               APROVADO
@@ -166,8 +166,8 @@
                             </span>
                           }
                         </td>
-                        <td class="px-4 py-2.5 font-medium text-ink">{{ chk.check_name }}</td>
-                        <td class="px-4 py-2.5 font-mono-data text-xs text-ink-secondary">
+                        <td class="px-3.5 py-2.5 font-medium text-ink sm:px-4">{{ chk.check_name }}</td>
+                        <td class="px-3.5 py-2.5 font-mono-data text-xs text-ink-secondary sm:px-4">
                           {{ chk.detail }}
                         </td>
                       </tr>
@@ -180,12 +180,12 @@
 
           <!-- Exceções transparentes -->
           <div class="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-12">
-            <div class="lg:col-span-7">
-              <h4 class="font-editorial text-xl font-medium text-ink">
+            <div class="min-w-0 lg:col-span-7">
+              <h4 class="font-editorial text-lg font-medium text-ink sm:text-xl">
                 Registros sem minutos registrados em 2017/18–2025/26
                 ({{ a.unscored_in_full_performance }} de {{ a.full_performance_rows }})
               </h4>
-              <p class="mt-1 mb-3 text-xs text-ink-secondary">
+              <p class="mt-1 mb-3 text-xs leading-relaxed text-ink-secondary">
                 Atletas presentes no Top 100 por valor de mercado que não somaram minutos em
                 competições oficiais por clube na base daquela temporada mantêm
                 <code>performance_score = null</code> em vez de receber nota artificial.
@@ -193,7 +193,7 @@
 
               @if (a.unscored_players.length > 0) {
                 <div class="overflow-x-auto border border-rule bg-surface">
-                  <table class="w-full border-collapse text-left text-xs">
+                  <table class="w-full min-w-[500px] border-collapse text-left text-xs">
                     <thead>
                       <tr
                         class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
@@ -208,7 +208,7 @@
                     <tbody class="divide-y divide-subtle">
                       @for (u of a.unscored_players; track u.season + '-' + u.player_id) {
                         <tr class="hover:bg-paper">
-                          <td class="px-3 py-2.5 font-mono-data text-ink-secondary">
+                          <td class="whitespace-nowrap px-3 py-2.5 font-mono-data text-ink-secondary">
                             {{ u.season }}
                           </td>
                           <td class="px-3 py-2.5">
@@ -220,7 +220,7 @@
                             </a>
                           </td>
                           <td class="px-3 py-2.5 text-ink-secondary">{{ u.club_name ?? '—' }}</td>
-                          <td class="px-3 py-2.5 text-right font-mono-data text-ink">
+                          <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono-data text-ink">
                             {{ u.market_value_eur | eur }}
                           </td>
                           <td class="px-3 py-2.5 text-right">
@@ -241,17 +241,17 @@
               }
             </div>
 
-            <div class="lg:col-span-5">
-              <h4 class="font-editorial text-xl font-medium text-ink">
+            <div class="min-w-0 lg:col-span-5">
+              <h4 class="font-editorial text-lg font-medium text-ink sm:text-xl">
                 Preenchimentos documentados de nacionalidade ({{ a.nationality_overrides.length }})
               </h4>
-              <p class="mt-1 mb-3 text-xs text-ink-secondary">
+              <p class="mt-1 mb-3 text-xs leading-relaxed text-ink-secondary">
                 Correções explícitas para atletas cujo snapshot original omitiu cidadania e país de
                 nascimento, mantendo 100% de completude no contrato Gold.
               </p>
 
               <div class="overflow-x-auto border border-rule bg-surface">
-                <table class="w-full border-collapse text-left text-xs">
+                <table class="w-full min-w-[360px] border-collapse text-left text-xs">
                   <thead>
                     <tr
                       class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
@@ -264,12 +264,16 @@
                   <tbody class="divide-y divide-subtle">
                     @for (ov of a.nationality_overrides; track ov.player_id) {
                       <tr>
-                        <td class="px-3 py-2.5 font-mono-data text-muted">{{ ov.player_id }}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono-data text-muted">
+                          {{ ov.player_id }}
+                        </td>
                         <td class="px-3 py-2.5">
                           <div class="font-medium text-ink">{{ ov.player_name }}</div>
                           <div class="text-[11px] text-muted">{{ ov.reason }}</div>
                         </td>
-                        <td class="px-3 py-2.5 font-medium text-accent">{{ ov.nationality }}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-medium text-accent">
+                          {{ ov.nationality }}
+                        </td>
                       </tr>
                     }
                   </tbody>
@@ -280,13 +284,13 @@
         </section>
 
         <!-- SEÇÃO II: Metodologia Matemática Aberta -->
-        <section class="space-y-8 border-t border-rule pt-10">
-          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div class="lg:col-span-4">
+        <section class="space-y-8 border-t border-rule pt-8 sm:pt-10">
+          <div class="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
+            <div class="min-w-0 lg:col-span-4">
               <p class="font-mono-data text-[11px] uppercase tracking-[0.12em] text-muted">
                 Seção II · Formulação
               </p>
-              <h3 class="mt-2 font-editorial text-3xl font-medium tracking-tight text-ink">
+              <h3 class="mt-2 font-editorial text-2xl font-medium tracking-tight text-ink sm:text-3xl">
                 Metodologia Matemática Aberta
               </h3>
               <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
@@ -298,7 +302,7 @@
               </p>
             </div>
 
-            <div class="space-y-4 lg:col-span-8">
+            <div class="min-w-0 space-y-4 lg:col-span-8">
               <div>
                 <p class="mb-1.5 font-mono-data text-[11px] uppercase tracking-[0.1em] text-muted">
                   Equação 1 · Nota composta de desempenho (0 a 1)
@@ -316,12 +320,12 @@
           </div>
 
           <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div class="lg:col-span-7">
-              <h4 class="mb-3 font-editorial text-xl font-medium text-ink">
+            <div class="min-w-0 lg:col-span-7">
+              <h4 class="mb-3 font-editorial text-lg font-medium text-ink sm:text-xl">
                 Matriz de pesos por macro-posição (soma = 100%)
               </h4>
               <div class="overflow-x-auto border border-rule bg-surface">
-                <table class="w-full border-collapse text-left text-xs">
+                <table class="w-full min-w-[340px] border-collapse text-left text-xs">
                   <thead>
                     <tr
                       class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
@@ -336,7 +340,7 @@
                       <tr>
                         <td class="px-3.5 py-2"><tm-position-tag [position]="w.position" /></td>
                         <td class="px-3.5 py-2 text-ink">{{ w.label }}</td>
-                        <td class="px-3.5 py-2 text-right font-mono-data font-medium text-ink">
+                        <td class="whitespace-nowrap px-3.5 py-2 text-right font-mono-data font-medium text-ink">
                           {{ w.percent.toFixed(0) }}%
                         </td>
                       </tr>
@@ -346,12 +350,12 @@
               </div>
             </div>
 
-            <div class="lg:col-span-5">
-              <h4 class="mb-3 font-editorial text-xl font-medium text-ink">
+            <div class="min-w-0 lg:col-span-5">
+              <h4 class="mb-3 font-editorial text-lg font-medium text-ink sm:text-xl">
                 Ponderação por nível competitivo
               </h4>
               <div class="overflow-x-auto border border-rule bg-surface">
-                <table class="w-full border-collapse text-left text-xs">
+                <table class="w-full min-w-[360px] border-collapse text-left text-xs">
                   <thead>
                     <tr
                       class="border-b border-ink bg-paper font-mono-data text-[10px] uppercase tracking-[0.08em] text-ink-secondary"
@@ -367,7 +371,7 @@
                         <td class="whitespace-nowrap px-3.5 py-2.5 font-mono-data font-medium text-ink">
                           {{ tier.tier }}
                         </td>
-                        <td class="px-3.5 py-2.5 text-right font-mono-data font-medium text-accent">
+                        <td class="whitespace-nowrap px-3.5 py-2.5 text-right font-mono-data font-medium text-accent">
                           {{ tier.weight.toFixed(2) }}
                         </td>
                         <td class="px-3.5 py-2.5 text-ink-secondary">{{ tier.competitions }}</td>

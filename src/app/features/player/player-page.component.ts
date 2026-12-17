@@ -31,6 +31,7 @@ import {
 } from '../../core/models/api.models';
 import { ThemeService } from '../../core/services/theme.service';
 import { TmApiService } from '../../core/services/tm-api.service';
+import { ViewportService } from '../../core/services/viewport.service';
 import { formatEur } from '../../core/utils/formatters';
 import { EchartBoxComponent } from '../../shared/components/echart-box.component';
 import { PositionTagComponent } from '../../shared/components/position-tag.component';
@@ -86,8 +87,11 @@ const QUICK_SHORTCUTS: readonly PlayerShortcut[] = [
 export class PlayerPageComponent {
   private readonly api = inject(TmApiService);
   private readonly theme = inject(ThemeService);
+  private readonly viewport = inject(ViewportService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly isCompact = this.viewport.isCompact;
 
   // Parâmetro de rota injetado diretamente via withComponentInputBinding()
   readonly playerId = input<string | undefined>(undefined);
@@ -126,6 +130,7 @@ export class PlayerPageComponent {
 
   readonly trajectoryChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
+    const compact = this.isCompact();
     const seasons = this.history()?.seasons ?? [];
     const labels = seasons.map((s) => s.season);
     const values = seasons.map((s) => Number((s.market_value_eur / 1_000_000).toFixed(1)));
@@ -136,9 +141,16 @@ export class PlayerPageComponent {
 
     return {
       backgroundColor: 'transparent',
-      grid: { left: 56, right: hasAnyScore ? 52 : 24, top: 24, bottom: 42 },
+      grid: {
+        left: compact ? 8 : 12,
+        right: compact ? 8 : hasAnyScore ? 14 : 20,
+        top: 28,
+        bottom: compact ? 44 : 40,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
         textStyle: {
@@ -172,24 +184,26 @@ export class PlayerPageComponent {
         axisLabel: {
           color: chartTheme.axisSecondaryLabel,
           fontFamily: chartTheme.fontMono,
-          fontSize: 10,
-          rotate: labels.length > 8 ? 30 : 0,
+          fontSize: compact ? 9 : 10,
+          rotate: compact ? 45 : labels.length > 8 ? 30 : 0,
+          hideOverlap: true,
         },
       },
       yAxis: [
         {
           type: 'value',
           name: '€ M',
+          splitNumber: compact ? 4 : 5,
           nameTextStyle: {
             color: chartTheme.axisLabel,
             fontFamily: chartTheme.fontMono,
-            fontSize: 10,
+            fontSize: compact ? 9 : 10,
           },
           splitLine: { lineStyle: { color: chartTheme.splitLine } },
           axisLabel: {
             color: chartTheme.axisLabel,
             fontFamily: chartTheme.fontMono,
-            fontSize: 11,
+            fontSize: compact ? 10 : 11,
             formatter: (v: number) => `€${v}M`,
           },
         },
@@ -199,16 +213,17 @@ export class PlayerPageComponent {
           max: 1,
           show: hasAnyScore,
           name: 'Score',
+          splitNumber: compact ? 4 : 5,
           nameTextStyle: {
             color: chartTheme.seriesWarn,
             fontFamily: chartTheme.fontMono,
-            fontSize: 10,
+            fontSize: compact ? 9 : 10,
           },
           splitLine: { show: false },
           axisLabel: {
             color: chartTheme.seriesWarn,
             fontFamily: chartTheme.fontMono,
-            fontSize: 11,
+            fontSize: compact ? 10 : 11,
             formatter: (v: number) => v.toFixed(1),
           },
         },
@@ -218,7 +233,7 @@ export class PlayerPageComponent {
           name: 'Valor (€ M)',
           type: 'bar',
           yAxisIndex: 0,
-          barMaxWidth: 34,
+          barMaxWidth: compact ? 22 : 34,
           data: values,
           itemStyle: { color: chartTheme.seriesInfo },
         },
@@ -228,7 +243,7 @@ export class PlayerPageComponent {
           yAxisIndex: 1,
           data: scores,
           connectNulls: false,
-          symbolSize: 8,
+          symbolSize: compact ? 6 : 8,
           lineStyle: { color: chartTheme.seriesWarn, width: 2.5 },
           itemStyle: { color: chartTheme.seriesWarn },
         },
@@ -320,7 +335,7 @@ export class PlayerPageComponent {
     if (!id || typeof navigator === 'undefined' || !navigator.clipboard) {
       return;
     }
-    const url = `${window.location.origin}/jogadores/${id}`;
+    const url = window.location.href;
     void navigator.clipboard.writeText(url).then(() => {
       this.copiedLink.set(true);
       this.copyResetTrigger$.next();

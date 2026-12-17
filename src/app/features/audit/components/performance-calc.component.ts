@@ -17,6 +17,7 @@ import { catchError, filter, of, switchMap, tap } from 'rxjs';
 import { SeasonSummary, Top100Player } from '../../../core/models/api.models';
 import { ThemeService } from '../../../core/services/theme.service';
 import { TmApiService } from '../../../core/services/tm-api.service';
+import { ViewportService } from '../../../core/services/viewport.service';
 import { ScoreBreakdownResult, computeScoreBreakdown } from '../../../core/utils/score-breakdown';
 import { EchartBoxComponent } from '../../../shared/components/echart-box.component';
 import { PositionTagComponent } from '../../../shared/components/position-tag.component';
@@ -52,7 +53,10 @@ import {
 export class PerformanceCalcComponent {
   private readonly api = inject(TmApiService);
   private readonly theme = inject(ThemeService);
+  private readonly viewport = inject(ViewportService);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly isCompact = this.viewport.isCompact;
 
   readonly seasons = input<SeasonSummary[]>([]);
   readonly positionWeights = input<Record<string, Record<string, number>>>({});
@@ -89,6 +93,7 @@ export class PerformanceCalcComponent {
   readonly breakdownChartOption = computed<EChartsOption>(() => {
     const chartTheme = this.theme.chartTheme();
     const posMeta = this.theme.positionMeta();
+    const compact = this.isCompact();
     const b = this.breakdown();
     const player = this.selectedPlayer();
     const rows = [...(b?.rows ?? [])].reverse();
@@ -98,9 +103,16 @@ export class PerformanceCalcComponent {
 
     return {
       backgroundColor: 'transparent',
-      grid: { left: 155, right: 54, top: 8, bottom: 24 },
+      grid: {
+        left: compact ? 8 : 10,
+        right: compact ? 44 : 54,
+        top: 8,
+        bottom: 24,
+        containLabel: true,
+      },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         axisPointer: { type: 'shadow' },
         backgroundColor: chartTheme.tooltipBg,
         borderColor: chartTheme.tooltipBorder,
@@ -121,11 +133,13 @@ export class PerformanceCalcComponent {
       },
       xAxis: {
         type: 'value',
+        splitNumber: compact ? 3 : 5,
         splitLine: { lineStyle: { color: chartTheme.splitLineStrong } },
         axisLabel: {
           color: chartTheme.axisLabel,
           fontFamily: chartTheme.fontMono,
           fontSize: 10,
+          hideOverlap: true,
         },
       },
       yAxis: {
@@ -136,13 +150,15 @@ export class PerformanceCalcComponent {
         axisLabel: {
           color: chartTheme.axisCategoryLabel,
           fontFamily: chartTheme.fontSans,
-          fontSize: 11,
+          fontSize: compact ? 10 : 11,
+          width: compact ? 92 : 140,
+          overflow: 'truncate',
         },
       },
       series: [
         {
           type: 'bar',
-          barWidth: 16,
+          barWidth: compact ? 14 : 16,
           data: rows.map((r) => Number(r.contribution.toFixed(4))),
           itemStyle: { color },
           label: {
@@ -150,7 +166,7 @@ export class PerformanceCalcComponent {
             position: 'right',
             color: chartTheme.axisSecondaryLabel,
             fontFamily: chartTheme.fontMono,
-            fontSize: 11,
+            fontSize: compact ? 10 : 11,
             formatter: (p: unknown) => {
               const item = p as { value?: number };
               return (item.value ?? 0).toFixed(3);
