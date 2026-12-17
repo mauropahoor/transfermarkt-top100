@@ -1,41 +1,13 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.eggs/
-build/
-dist/
-.venv/
-venv/
-
-# Tooling & Tests
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
-
-# Environment
-.env
-
-# Data layers (mounted via Docker volumes, never committed)
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-data/curated/*
-!data/curated/.gitkeep
-
-# Notebooks checkpoints
-.ipynb_checkpoints/
-
 # Node / Angular
 node_modules/
-services/web/dist/
-services/web/.angular/
-services/web/.vite/
+dist/
+.angular/
+.vite/
 .npm/
+
+# Local data & env (from main branch workspace, never committed here)
+/.env
+/data/
 
 # IDE / OS
 .DS_Store
